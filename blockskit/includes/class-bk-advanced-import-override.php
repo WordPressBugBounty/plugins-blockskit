@@ -63,16 +63,16 @@ class Bk_Advanced_Import_Override
 
         // Add our custom pages with the same slugs.
         add_theme_page(
-            esc_html__('Demo Import', 'advanced-import'),
-            esc_html__('Demo Import'),
+            esc_html__('Demo Import', 'blockskit'),
+            esc_html__('Demo Import', 'blockskit'),
             'manage_options',
             'advanced-import',
             array($this, 'custom_demo_import_screen')
         );
 
         add_management_page(
-            esc_html__('Advanced Import', 'advanced-import'),
-            esc_html__('Advanced Import', 'advanced-import'),
+            esc_html__('Advanced Import', 'blockskit'),
+            esc_html__('Advanced Import', 'blockskit'),
             'manage_options',
             'advanced-import-tool',
             array($this, 'custom_demo_import_screen')
@@ -97,7 +97,7 @@ class Bk_Advanced_Import_Override
 
         echo '<div class="ai-content">';
         echo '<div class="ai-content-blocker hidden">';
-        echo '<div class="ai-notification-title"><p>' . esc_html__('Processing... Please do not refresh this page or do not go to other url!', 'advanced-import') . '</p></div>';
+        echo '<div class="ai-notification-title"><p>' . esc_html__('Processing... Please do not refresh this page or do not go to other url!', 'blockskit') . '</p></div>';
         echo '<div id="ai-demo-popup"></div>';
         echo '</div>';
 
@@ -157,7 +157,7 @@ class Bk_Advanced_Import_Override
             <div class="ai-filter-tabs">
                 <ul class="ai-types ai-filter-group" data-filter-group="secondary">
                     <li class="ai-filter-btn-active ai-filter-btn ai-type-filter" data-filter="*">
-                        <?php esc_html_e('All', 'advanced-import'); ?>
+                        <?php esc_html_e('All', 'blockskit'); ?>
                         <span class="ai-count"></span>
                     </li>
                     <?php
@@ -165,8 +165,8 @@ class Bk_Advanced_Import_Override
                     $unique_types = array_unique($types);
                     foreach ($unique_types as $cat_index => $single_type) {
                         ?>
-                        <li class="ai-filter-btn ai-type-filter" data-filter=".<?php echo strtolower(esc_attr($single_type)); ?>">
-                            <?php echo ucfirst(esc_html($single_type)); ?>
+                        <li class="ai-filter-btn ai-type-filter" data-filter=".<?php echo esc_attr(strtolower($single_type)); ?>">
+                            <?php echo esc_html(ucfirst($single_type)); ?>
                             <span class="ai-count"></span>
                         </li>
                         <?php
@@ -175,11 +175,11 @@ class Bk_Advanced_Import_Override
                 </ul>
                 <div class="ai-search-control">
                     <input id="ai-filter-search-input" class="ai-search-filter" type="text"
-                        placeholder="<?php esc_attr_e('Search...', 'advanced-import'); ?>">
+                        placeholder="<?php esc_attr_e('Search...', 'blockskit'); ?>">
                 </div>
                 <ul class="ai-form-type">
                     <li class="ai-form-file-import">
-                        <?php esc_html_e('Upload zip', 'advanced-import'); ?>
+                        <?php esc_html_e('Upload zip', 'blockskit'); ?>
                     </li>
                 </ul>
             </div>
@@ -189,7 +189,7 @@ class Bk_Advanced_Import_Override
 
             <div class="ai-actions ai-sidebar">
                 <div class="ai-import-available-categories">
-                    <h3><?php esc_html_e('Categories', 'advanced-import'); ?></h3>
+                    <h3><?php esc_html_e('Categories', 'blockskit'); ?></h3>
                     <div class="ai-import-fp-wrap">
                         <ul class="ai-import-fp-lists ai-filter-group" data-filter-group="pricing">
                             <li class="ai-fp-filter ai-filter-btn ai-filter-btn-active" data-filter="*">All</li>
@@ -199,7 +199,7 @@ class Bk_Advanced_Import_Override
                     </div>
                     <ul class="ai-import-available-categories-lists ai-filter-group" data-filter-group="primary">
                         <li class="ai-filter-btn-active ai-filter-btn" data-filter="*">
-                            <?php esc_html_e('All Categories', 'advanced-import'); ?>
+                            <?php esc_html_e('All Categories', 'blockskit'); ?>
                             <span class="ai-count"></span>
                         </li>
                         <?php
@@ -213,8 +213,8 @@ class Bk_Advanced_Import_Override
                                     }
                                     $unique_categories[] = $single_cat;
                                     ?>
-                                    <li class="ai-filter-btn" data-filter=".<?php echo strtolower(esc_attr($single_cat)); ?>">
-                                        <?php echo ucfirst(esc_html($single_cat)); ?>
+                                    <li class="ai-filter-btn" data-filter=".<?php echo esc_attr(strtolower($single_cat)); ?>">
+                                        <?php echo esc_html(ucfirst($single_cat)); ?>
                                         <span class="ai-count"></span>
                                     </li>
                                     <?php
@@ -235,18 +235,18 @@ class Bk_Advanced_Import_Override
 
                     $template_url = isset($demo_list['template_url']) ? $demo_list['template_url'] : '';
                     if (is_array($template_url)) {
-                        $data_template = 'data-template_url="' . esc_attr(wp_json_encode($template_url)) . '"';
-                        $data_template_type = 'data-template_type="array"';
+                        $template_value = wp_json_encode($template_url);
+                        $template_type = 'array';
                     } elseif ($template_url) {
-                        $data_template = 'data-template_url="' . esc_attr($template_url) . '"';
+                        $template_value = $template_url;
                         if (is_file($template_url) && filesize($template_url) > 0) {
-                            $data_template_type = 'data-template_type="file"';
+                            $template_type = 'file';
                         } else {
-                            $data_template_type = 'data-template_type="url"';
+                            $template_type = 'url';
                         }
                     } else {
-                        $data_template = 'data-template_url="' . esc_attr(wp_json_encode($template_url)) . '"';
-                        $data_template_type = 'data-template_type="array"';
+                        $template_value = wp_json_encode($template_url);
+                        $template_type = 'array';
                     }
                     ?>
                     <div data-slug="<?php echo esc_attr($key); ?>" aria-label="<?php echo esc_attr($demo_list['title']); ?>" class="ai-item
@@ -269,7 +269,7 @@ class Bk_Advanced_Import_Override
         
                     echo $is_available ? '' : ' ai-pro-item'
                         ?>
-                    " <?php echo $is_available ? $data_template . ' ' . $data_template_type : ''; ?>>
+                    " <?php echo $is_available ? 'data-template_url="' . esc_attr($template_value) . '" data-template_type="' . esc_attr($template_type) . '"' : ''; ?>>
                         <?php
                         wp_nonce_field('advanced-import');
                         ?>
@@ -279,14 +279,14 @@ class Bk_Advanced_Import_Override
 
                             </div>
                             <h4 class="ai-author-info">
-                                <?php esc_html_e('Author: ', 'advanced-import'); ?>
+                                <?php esc_html_e('Author: ', 'blockskit'); ?>
                                 <?php echo esc_html(isset($demo_list['author']) ? $demo_list['author'] : wp_get_theme()->get('Author')); ?>
                             </h4>
-                            <div class="ai-details"><?php esc_html_e('Details', 'advanced-import'); ?></div>
+                            <div class="ai-details"><?php esc_html_e('Details', 'blockskit'); ?></div>
                             <?php
                             if ($is_item_pro) {
                                 ?>
-                                <span class="ai-premium-label"><?php esc_html_e('Premium', 'advanced-import'); ?></span>
+                                <span class="ai-premium-label"><?php esc_html_e('Premium', 'blockskit'); ?></span>
                                 <?php
                             }
                             ?>
@@ -298,10 +298,10 @@ class Bk_Advanced_Import_Override
                                     <a class="button ai-item-demo-link" href="<?php echo esc_url($demo_list['demo_url']); ?>"
                                         target="_blank">
                                         <span
-                                            class="dashicons dashicons-visibility"></span><?php esc_html_e('Preview', 'advanced-import'); ?>
+                                            class="dashicons dashicons-visibility"></span><?php esc_html_e('Preview', 'blockskit'); ?>
                                     </a>
                                     <?php
-                                    echo $this->local_template_button($demo_list, $is_available);
+                                    $this->local_template_button($demo_list, $is_available);
                                     ?>
                                 </div>
                             </div>
@@ -324,29 +324,22 @@ class Bk_Advanced_Import_Override
      */
     private function local_template_button($item, $is_available)
     {
-        ob_start();
-
         if ($is_available) {
-            $plugins = isset($item['plugins']) && is_array($item['plugins']) ? ' data-plugins="' . esc_attr(wp_json_encode($item['plugins'])) . '"' : '';
+            $has_plugins = isset($item['plugins']) && is_array($item['plugins']);
             ?>
             <a class="button ai-demo-import ai-item-import is-button is-default is-primary is-large button-primary" href="#"
-                aria-label="<?php esc_attr_e('Import', 'advanced-import'); ?>" <?php echo $plugins; ?>>
-                <span class="dashicons dashicons-download"></span><?php esc_html_e('Import', 'advanced-import'); ?>
+                aria-label="<?php esc_attr_e('Import', 'blockskit'); ?>" <?php echo $has_plugins ? ' data-plugins="' . esc_attr(wp_json_encode($item['plugins'])) . '"' : ''; ?>>
+                <span class="dashicons dashicons-download"></span><?php esc_html_e('Import', 'blockskit'); ?>
             </a>
             <?php
         } else {
             ?>
             <a class="button is-button is-default is-primary is-large button-primary"
                 href="<?php echo esc_url(isset($item['pro_url']) ? $item['pro_url'] : '#'); ?>" target="_blank"
-                aria-label="<?php esc_attr_e('View Pro', 'advanced-import'); ?>">
-                <span class="dashicons dashicons-awards"></span><?php esc_html_e('View Pro', 'advanced-import'); ?>
+                aria-label="<?php esc_attr_e('View Pro', 'blockskit'); ?>">
+                <span class="dashicons dashicons-awards"></span><?php esc_html_e('View Pro', 'blockskit'); ?>
             </a>
             <?php
         }
-
-        $render_button = ob_get_clean();
-        // We skip the filter for now or apply it with unique hook if needed, 
-        // but keeping it simple is safer.
-        return $render_button;
     }
 }

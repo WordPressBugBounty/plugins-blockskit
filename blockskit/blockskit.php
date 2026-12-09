@@ -6,10 +6,12 @@ if ( !defined( 'ABSPATH' ) ) exit;
  * Description: An easy plugin to import starter sites and add different effects to the image.
  * Author: blockskitdev
  * Author URI: https://blockskit.com/
- * Version: 1.2.2
+ * Version: 1.2.3
  * Text Domain: blockskit
- * Domain Path: https://blockskit.com/free
- * Tested up to: 6.9
+ * Requires at least: 5.9
+ * Requires PHP: 7.4
+ * License: GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
  * Blockskit is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -31,7 +33,7 @@ if ( !defined( 'ABSPATH' ) ) exit;
  */
 
 define( 'BLOCKSKIT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-define( 'BLOCKSKIT_PLUGIN_VERSION', '1.2.2');
+define( 'BLOCKSKIT_PLUGIN_VERSION', '1.2.3');
 
 function create_block_bk_block_init() {
     register_block_type_from_metadata( __DIR__ );

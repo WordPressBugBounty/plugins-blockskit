@@ -2,11 +2,13 @@
 Contributors: blockskitdev
 Tags: block, image block, demo data, one click demo import, demo data importer
 Requires at least: 5.9
-Tested up to: 6.8
-Requires PHP: 7.4.9
-Stable tag: 1.2.2
-License: GPLv3 or later
-License URI: http://www.gnu.org/licenses/gpl-3.0.html
+Tested up to: 7.2
+Requires PHP: 7.4
+Stable tag: 1.2.3
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+An easy plugin to import starter sites and add different effects to the image.
 
 == Description ==
 An easy plugin to import starter sites and add different effects to the image.
@@ -43,8 +45,17 @@ Check all the available options inside Appearance > Demo Import
 
 == Changelog ==
 
+= 1.2.3 =
+* Removed the Advanced Import Template Import menu.
+* Tested up to WordPress 7.2.
+* Requires PHP 7.4.
+* License in the readme matches the plugin: GPLv2 or later.
+* Image Effects block uses block API version 3 for the WordPress 7.0+ editor.
+* Demo Import screen strings use the Blockskit text domain; output escaping improved.
+* Fixed a fatal error on the Demo Import screen when the demo list request fails (for example a rate limit): the last good list is used and the request is retried after 10 minutes.
+
 = 1.2.2 =
-* Theme recomendation in demo import updated.
+* Theme recommendation in demo import updated.
 
 = 1.2.1 =
 * Base installation update.

@@ -27,6 +27,9 @@ class Bk_Import_Hooks {
      */
     public function __construct() {
         add_action( 'switch_theme', array( $this, 'flush_transient' ) );
+        if( class_exists( 'Advanced_Import' ) ){
+            add_action( 'init', array( $this, 'bk_template_import_remove') );
+        }
     }
 
     /**
@@ -89,7 +92,8 @@ class Bk_Import_Hooks {
                     <h2>
                         <?php
                         printf(
-                            esc_html__( 'Thank you for choosing %1$s! It is detected that an essential plugin, Advanced Import, is not activated. Importing demos for %1$s can begin after pressing the button below.', 'blockskit' ), '<strong>'. wp_get_theme()->get('Name'). '</strong>');
+                            /* translators: %1$s: Theme name. */
+                            esc_html__( 'Thank you for choosing %1$s! It is detected that an essential plugin, Advanced Import, is not activated. Importing demos for %1$s can begin after pressing the button below.', 'blockskit' ), '<strong>'. esc_html( wp_get_theme()->get('Name') ). '</strong>');
                         ?>
                     </h2>
 
@@ -229,31 +233,54 @@ class Bk_Import_Hooks {
         $demo_lists = array();
         $theme_slug = bk_import_get_theme_slug();
         if( bk_import_theme_check( 'blockskit' ) ){
-            $list_url = "https://gitlab.com/api/v4/projects/46250773/repository/files/v2%2Fblockskit-demo-list%2Ejson?ref=master";
-            while( empty( get_transient( 'bk_import_demo_lists' ) ) ){
-                $request_demo_list_body = wp_remote_retrieve_body( wp_remote_get( $list_url ) );
-                if( is_wp_error( $request_demo_list_body ) ) {
-                    return false; // Bail early
-                }
-                $demo_list_std     = json_decode( $request_demo_list_body, true );
-                $demo_list_array   = (array) $demo_list_std;
-                $demo_list_content = $demo_list_array['content'];
-                $demo_lists_json   = base64_decode( $demo_list_content );
-                $demo_lists        = json_decode( $demo_lists_json, true );
-
-                $theme_sorted_list = array();
-                if( $theme_slug ){                
-                    $theme_list[$theme_slug] = isset( $demo_lists[$theme_slug] ) ? $demo_lists[$theme_slug] : array();
-                    $theme_list[$theme_slug.'-pro'] = isset( $demo_lists[$theme_slug.'-pro'] ) ? $demo_lists[$theme_slug.'-pro'] : array();
-                    $theme_sorted_list = array_merge( $theme_list, $demo_lists );
-                }
-
-                set_transient( 'bk_import_demo_lists', $theme_sorted_list, DAY_IN_SECONDS );
-            }
             $demo_lists = get_transient( 'bk_import_demo_lists' );
+            if ( ! is_array( $demo_lists ) || ! $demo_lists ) {
+                $demo_lists = $this->bk_import_fetch_demo_lists( $theme_slug );
+            }
         }
-        
+        if ( ! is_array( $demo_lists ) ) {
+            $demo_lists = array();
+        }
+        if ( ! is_array( $demos ) ) {
+            $demos = array();
+        }
+
         return array_merge( $demo_lists, $demos );
+    }
+
+    /**
+     * Fetches the demo list from GitLab. A failed request (for example a 429 rate limit) never breaks the screen: the
+     * last good list is used, and the next try waits 10 minutes.
+     *
+     * @param string $theme_slug Active theme slug; its demos are listed first.
+     * @return array
+     */
+    private function bk_import_fetch_demo_lists( $theme_slug ){
+        $backup = get_option( 'bk_import_demo_lists_backup', array() );
+        $backup = is_array( $backup ) ? $backup : array();
+        if ( get_transient( 'bk_import_demo_lists_retry' ) ) {
+            return $backup;
+        }
+        $list_url = 'https://gitlab.com/api/v4/projects/46250773/repository/files/v2%2Fblockskit-demo-list%2Ejson?ref=master';
+        $response = wp_remote_get( $list_url, array( 'timeout' => 20, 'user-agent' => 'Blockskit/' . BLOCKSKIT_PLUGIN_VERSION ) );
+        $body     = 200 === (int) wp_remote_retrieve_response_code( $response ) ? json_decode( wp_remote_retrieve_body( $response ), true ) : null;
+        $lists    = is_array( $body ) && ! empty( $body['content'] ) ? json_decode( base64_decode( $body['content'] ), true ) : null;
+        if ( ! is_array( $lists ) || ! $lists ) {
+            set_transient( 'bk_import_demo_lists_retry', 1, 10 * MINUTE_IN_SECONDS );
+            return $backup;
+        }
+        if ( $theme_slug ) {
+            $first = array();
+            foreach ( array( $theme_slug, $theme_slug . '-pro' ) as $slug ) {
+                if ( isset( $lists[ $slug ] ) ) {
+                    $first[ $slug ] = $lists[ $slug ];
+                }
+            }
+            $lists = array_merge( $first, $lists );
+        }
+        set_transient( 'bk_import_demo_lists', $lists, DAY_IN_SECONDS );
+        update_option( 'bk_import_demo_lists_backup', $lists, false );
+        return $lists;
     }
 
     /**
@@ -281,6 +308,20 @@ class Bk_Import_Hooks {
         );
                 
         return array_merge( $replace_attachment_ids, $attachment_ids );
+    }
+
+    /**
+     * Remove Template Import.
+     *
+     */
+    public function bk_template_import_remove(){
+        // Check if Advance Import Function exist
+        if ( ! function_exists( 'advanced_import_admin_template' ) ) {
+            return;
+        };
+
+        // remove template import hook from admin menu
+        remove_action('admin_menu', [ advanced_import_admin_template(), 'add_theme_menu' ] );
     }
 }
 
