@@ -8,6 +8,16 @@ class Bk_Advanced_Import_Override
 {
 
     /**
+     * Where the files of the Blockskit demos are: the address of a demo file starts with one of these.
+     */
+    const DEMO_FILES = array(
+        'https://gitlab.com/blockskit/blockskit-starter-sites/-/raw/',
+        'https://gitlab.com/blockskit/blockskit-pro-demos/-/raw/',
+        'https://blockskit-starter-sites.pages.dev/',
+        'https://blockskit-pro-demos.pages.dev/',
+    );
+
+    /**
      * Instance of the original admin class.
      *
      * @var Advanced_Import_Admin
@@ -21,6 +31,49 @@ class Bk_Advanced_Import_Override
     {
         // We hook late to ensure the original menus are registered.
         add_action('admin_menu', array($this, 'override_admin_menu'), 100);
+        add_filter('advanced_import_post_data', array($this, 'keep_backslashes'), 99);
+    }
+
+    /**
+     * Keep the backslashes of an imported post.
+     *
+     * Advanced Import 2.0.0 to 2.0.2.1 passes the content to WordPress without wp_slash(). WordPress then removes one
+     * level of backslashes: the demo's styles become broken JSON and are ignored, and codes like \u0026 become text.
+     *
+     * @param mixed $post_data Post data from the demo.
+     * @return mixed
+     */
+    public function keep_backslashes($post_data)
+    {
+        if (!is_array($post_data) || !$this->is_blockskit_demo_request() || !defined('ADVANCED_IMPORT_VERSION')
+            || version_compare(ADVANCED_IMPORT_VERSION, '2.0.0', '<') || version_compare(ADVANCED_IMPORT_VERSION, '2.0.2.1', '>')) {
+            return $post_data;
+        }
+        foreach (array('post_title', 'post_content', 'post_excerpt') as $field) {
+            $text = isset($post_data[$field]) ? $post_data[$field] : '';
+            // Text that is slashed already comes back the same after removing and adding the slashes.
+            if (is_string($text) && false !== strpos($text, '\\') && wp_slash(wp_unslash($text)) !== $text) {
+                $post_data[$field] = wp_slash($text);
+            }
+        }
+        return $post_data;
+    }
+
+    /**
+     * Whether this import request is for one of the Blockskit demos.
+     *
+     * @return bool
+     */
+    private function is_blockskit_demo_request()
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput -- Advanced Import checked the nonce; only compared here.
+        $url = isset($_POST['template_url']['content']) && is_string($_POST['template_url']['content']) ? wp_unslash($_POST['template_url']['content']) : '';
+        foreach (self::DEMO_FILES as $start) {
+            if (0 === strpos($url, $start)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

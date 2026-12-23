@@ -4,7 +4,7 @@ Tags: block, image block, demo data, one click demo import, demo data importer
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.3
+Stable tag: 1.2.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,24 @@ An easy plugin to import starter sites and add different effects to the image.
 * Upload the blockskit directory to the /wp-content/plugins/ directory
 * Activate the plugin in the Plugin dashboard
 
+== External services ==
+
+Blockskit connects to external services only for the starter sites under Appearance > Demo Import, which need the Advanced Import plugin. It does not send your content or your personal details. As with any web request, the server that answers sees the IP address the request comes from.
+
+= Demo list, screenshots and demo files (gitlab.com and Cloudflare Pages) =
+While a Blockskit theme is active, the list of starter sites is loaded from gitlab.com (project files of the Blockskit organization) by your website's server when the demo list is needed. The request includes the Blockskit version, and the list is kept on your site for one day.
+The screenshots and demo files in that list are on gitlab.com or on Cloudflare Pages (blockskit-starter-sites.pages.dev and blockskit-pro-demos.pages.dev). Screenshots are loaded by your browser when you open Appearance > Demo Import. The files of a demo (content, options and widgets) are downloaded only when you import it. The Advanced Import plugin makes that download from your website's server, and WordPress includes its version and your site address in it, as it does by default for web requests.
+GitLab terms: https://about.gitlab.com/terms/ - GitLab privacy statement: https://about.gitlab.com/privacy/
+Cloudflare terms: https://www.cloudflare.com/website-terms/ - Cloudflare privacy policy: https://www.cloudflare.com/privacypolicy/
+
+= Demo images and fonts (demo.blockskit.com or Cloudflare Pages) =
+When you import a demo, the Advanced Import plugin downloads its images from demo.blockskit.com or from Blockskit's files on Cloudflare Pages (pages.dev) into your media library in the same way. The font files of a demo are not copied: after the import, the browsers of your site's visitors load them from there and send their IP address, as with any web request.
+Cloudflare's terms and privacy policy are linked above.
+Terms of service: https://blockskit.com/terms-conditions/ - Privacy policy: https://blockskit.com/privacy-policy/
+
+= WordPress.org =
+The theme and plugins a demo needs are installed from WordPress.org when you confirm. WordPress makes these requests and includes your WordPress version and site address, as it does for every theme or plugin install.
+
 == Frequently Asked Questions ==
 1. Where I can see the Settings?
 Check all the available options inside Appearance > Demo Import
@@ -44,6 +62,9 @@ Check all the available options inside Appearance > Demo Import
 2. Block Setting
 
 == Changelog ==
+
+= 1.2.4 =
+* Fixed: Classic demos keep their own colors and text styles on import.
 
 = 1.2.3 =
 * Removed the Advanced Import Template Import menu.

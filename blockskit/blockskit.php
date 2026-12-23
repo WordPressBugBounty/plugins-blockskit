@@ -6,7 +6,7 @@ if ( !defined( 'ABSPATH' ) ) exit;
  * Description: An easy plugin to import starter sites and add different effects to the image.
  * Author: blockskitdev
  * Author URI: https://blockskit.com/
- * Version: 1.2.3
+ * Version: 1.2.4
  * Text Domain: blockskit
  * Requires at least: 5.9
  * Requires PHP: 7.4
@@ -33,7 +33,7 @@ if ( !defined( 'ABSPATH' ) ) exit;
  */
 
 define( 'BLOCKSKIT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-define( 'BLOCKSKIT_PLUGIN_VERSION', '1.2.3');
+define( 'BLOCKSKIT_PLUGIN_VERSION', '1.2.4');
 
 function create_block_bk_block_init() {
     register_block_type_from_metadata( __DIR__ );
