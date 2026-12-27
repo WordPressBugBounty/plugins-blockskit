@@ -4,7 +4,7 @@ Tags: block, image block, demo data, one click demo import, demo data importer
 Requires at least: 5.9
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,12 @@ Check all the available options inside Appearance > Demo Import
 2. Block Setting
 
 == Changelog ==
+
+= 1.2.5 =
+* Fixed: Blank menus in the header and footer of newly imported demos.
+* Fixed: The header or footer no longer shows the content of a page in place of a menu.
+* Fixed: After a demo import, menu links to the demo's pages open the imported pages on your site instead of the live demo.
+* Fixed: Cart and checkout pages of an imported demo have their header and footer.
 
 = 1.2.4 =
 * Fixed: Classic demos keep their own colors and text styles on import.

@@ -6,7 +6,7 @@ if ( !defined( 'ABSPATH' ) ) exit;
  * Description: An easy plugin to import starter sites and add different effects to the image.
  * Author: blockskitdev
  * Author URI: https://blockskit.com/
- * Version: 1.2.4
+ * Version: 1.2.5
  * Text Domain: blockskit
  * Requires at least: 5.9
  * Requires PHP: 7.4
@@ -33,7 +33,7 @@ if ( !defined( 'ABSPATH' ) ) exit;
  */
 
 define( 'BLOCKSKIT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
-define( 'BLOCKSKIT_PLUGIN_VERSION', '1.2.4');
+define( 'BLOCKSKIT_PLUGIN_VERSION', '1.2.5');
 
 function create_block_bk_block_init() {
     register_block_type_from_metadata( __DIR__ );
@@ -51,3 +51,13 @@ require plugin_dir_path( __FILE__ ) . 'includes/class-blockskit-pro-upgrade-noti
 // Advanced Import Override
 require plugin_dir_path(__FILE__) . 'includes/class-bk-advanced-import-override.php';
 new Bk_Advanced_Import_Override();
+
+// Menus of an imported demo
+require plugin_dir_path( __FILE__ ) . 'includes/class-bk-imported-menus.php';
+require plugin_dir_path( __FILE__ ) . 'includes/class-bk-menu-ref.php';
+require plugin_dir_path( __FILE__ ) . 'includes/class-bk-classic-links.php';
+require plugin_dir_path( __FILE__ ) . 'includes/class-bk-classic-templates.php';
+Bk_Imported_Menus::init();
+Bk_Menu_Ref::init();
+Bk_Classic_Links::init();
+Bk_Classic_Templates::init();
